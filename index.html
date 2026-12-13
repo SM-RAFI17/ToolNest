@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>ToolNest - Free Online Tools</title>
 
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
@@ -10,494 +11,949 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f5f7fc;
- color:#172033;
+:root {
+  --bg:#f5f7fb;
+  --card:#ffffff;
+  --text:#172033;
+  --muted:#64748b;
+  --primary:#4f46e5;
+  --border:#e5e7eb;
 }
-header{
- background:#172554;
- color:white;
- padding:22px 15px;
- text-align:center;
+
+body.dark {
+  --bg:#101827;
+  --card:#1e293b;
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --border:#334155;
 }
-header h1{margin:0;font-size:30px}
-header p{color:#cbd5e1}
-.hero{
- text-align:center;
- padding:35px 15px 20px;
+
+* {
+  box-sizing:border-box;
 }
-.hero h2{font-size:28px}
-.search{
- width:90%;
- max-width:500px;
- padding:14px;
- border:1px solid #ddd;
- border-radius:10px;
- font-size:16px;
+
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  transition:.2s;
 }
-.container{
- max-width:1100px;
- margin:auto;
- padding:20px;
+
+header {
+  background:var(--card);
+  border-bottom:1px solid var(--border);
+  padding:17px 6%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
 }
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:18px;
+
+.logo {
+  font-size:25px;
+  font-weight:bold;
+  color:var(--primary);
 }
-.card{
- background:white;
- padding:25px 15px;
- text-align:center;
- border-radius:15px;
- box-shadow:0 4px 15px #0000000c;
- cursor:pointer;
- border:1px solid #eee;
+
+.header-actions {
+  display:flex;
+  gap:10px;
 }
-.card:hover{
- transform:translateY(-4px);
- box-shadow:0 8px 20px #00000015;
+
+.icon-btn {
+  background:var(--bg);
+  color:var(--text);
+  border:1px solid var(--border);
+  padding:10px;
+  border-radius:10px;
+  cursor:pointer;
 }
-.icon{font-size:42px}
-.card h3{margin:12px 0 5px}
-.card p{color:#64748b;font-size:14px}
-button{
- background:#2563eb;
- color:white;
- border:0;
- border-radius:8px;
- padding:12px 20px;
- font-size:15px;
- cursor:pointer;
- margin:8px 3px;
+
+.hero {
+  text-align:center;
+  padding:55px 15px 30px;
 }
-button:hover{background:#1d4ed8}
-input,select{
- padding:12px;
- border:1px solid #ddd;
- border-radius:8px;
- max-width:100%;
- margin:8px 0;
+
+.hero h1 {
+  font-size:36px;
+  margin:0 0 12px;
 }
-.tool{
- display:none;
- background:white;
- padding:25px;
- border-radius:15px;
- margin:20px auto;
- max-width:650px;
- text-align:center;
- box-shadow:0 4px 20px #0001;
+
+.hero p {
+  color:var(--muted);
+  line-height:1.6;
 }
-.tool img{
- max-width:100%;
- max-height:350px;
- margin:15px 0;
+
+.search {
+  width:90%;
+  max-width:520px;
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--card);
+  color:var(--text);
+  font-size:16px;
+  margin-top:20px;
 }
-.back{background:#475569}
-#status{color:#2563eb}
-footer{
- text-align:center;
- padding:30px;
- color:#64748b;
+
+.container {
+  max-width:1100px;
+  margin:auto;
+  padding:20px;
 }
-#qr{margin:20px auto}
+
+.section-title {
+  margin:20px 0;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+}
+
+.card {
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--border);
+  padding:25px 18px;
+  border-radius:15px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.card:hover {
+  transform:translateY(-5px);
+  border-color:var(--primary);
+}
+
+.tool-icon {
+  width:48px;
+  height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#eef2ff;
+  color:#4f46e5;
+  border-radius:12px;
+  margin-bottom:18px;
+}
+
+body.dark .tool-icon {
+  background:#312e81;
+  color:#c7d2fe;
+}
+
+.tool-icon svg {
+  width:25px;
+  height:25px;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.card h3 {
+  margin:0 0 8px;
+}
+
+.card p {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.5;
+}
+
+.favorite {
+  position:absolute;
+  right:15px;
+  top:15px;
+  background:none;
+  border:0;
+  font-size:23px;
+  color:var(--muted);
+  cursor:pointer;
+}
+
+.favorite.active {
+  color:#f59e0b;
+}
+
+.tool {
+  display:none;
+  max-width:650px;
+  margin:25px auto;
+  padding:25px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  text-align:center;
+}
+
+.tool h2 {
+  margin-top:0;
+}
+
+.tool input {
+  max-width:100%;
+  padding:12px;
+  margin:10px 0;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:var(--bg);
+  color:var(--text);
+}
+
+.tool img {
+  max-width:100%;
+  max-height:350px;
+  margin:15px 0;
+}
+
+button {
+  background:var(--primary);
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:12px 19px;
+  margin:7px 3px;
+  cursor:pointer;
+  font-size:14px;
+}
+
+button:hover {
+  opacity:.85;
+}
+
+.back {
+  background:#64748b;
+}
+
+.status {
+  color:var(--primary);
+  margin:15px;
+}
+
+#qrOutput {
+  margin:20px auto;
+  width:max-content;
+}
+
+footer {
+  margin-top:50px;
+  text-align:center;
+  padding:30px;
+  color:var(--muted);
+  border-top:1px solid var(--border);
+}
+
+.hidden {
+  display:none!important;
+}
+
+@media(max-width:600px) {
+  .hero h1 {
+    font-size:28px;
+  }
+
+  header {
+    padding:15px;
+  }
+
+  .container {
+    padding:12px;
+  }
+
+  .grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+
+  .card {
+    padding:18px 12px;
+  }
+
+  .card h3 {
+    font-size:15px;
+  }
+
+  .card p {
+    font-size:12px;
+  }
+}
 </style>
-<script src="https://unpkg.com/lucide@latest"></script>
 </head>
 
 <body>
 
 <header>
-<h1>🌐 ToolNest</h1>
-<p>All Your Tools, One Place.</p>
+  <div class="logo">ToolNest.</div>
+
+  <div class="header-actions">
+    <button class="icon-btn" onclick="showFavorites()">
+      ★ Favorites
+    </button>
+
+    <button class="icon-btn" onclick="toggleDark()">
+      ◐ Theme
+    </button>
+  </div>
 </header>
 
 <section class="hero">
-<h2>Free Online Tools</h2>
-<p>Simple, Fast & Free Tools for Everyone</p>
-<input class="search" id="search"
-placeholder="🔍 Search tools..." oninput="searchTools()">
+  <h1>All Your Tools, One Place.</h1>
+  <p>Free, simple and powerful online tools for everyone.</p>
+
+  <input
+    class="search"
+    id="search"
+    placeholder="Search your favorite tools..."
+    oninput="searchTools()"
+  >
 </section>
 
 <div class="container">
 
-<div class="grid" id="grid">
+<h2 class="section-title" id="sectionTitle">All Tools</h2>
 
-<div class="card" onclick="openTool('bg')">
-<div class="icon">🤖</div>
+<div class="grid" id="toolGrid">
+
+<div class="card" data-name="background remover ai">
+<button class="favorite" onclick="favorite(event,this,'bg')">☆</button>
+<div class="tool-icon">
+<svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="10" r="3"/><path d="M5 19c1-3 3-4 7-4s6 1 7 4"/></svg>
+</div>
 <h3>AI Background Remover</h3>
-<p>Remove image background</p>
+<p>Remove image background automatically.</p>
 </div>
 
-<div class="card" onclick="openTool('resize')">
-<div class="icon">📐</div>
+<div class="card" data-name="image resizer">
+<button class="favorite" onclick="favorite(event,this,'resize')">☆</button>
+<div class="tool-icon">
+<svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+</div>
 <h3>Image Resizer</h3>
-<p>Change image dimensions</p>
+<p>Resize images to your desired dimensions.</p>
 </div>
 
-<div class="card" onclick="openTool('convert')">
-<div class="icon">🖼️</div>
+<div class="card" data-name="png to jpg converter">
+<button class="favorite" onclick="favorite(event,this,'png')">☆</button>
+<div class="tool-icon">
+<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+</div>
 <h3>PNG to JPG</h3>
-<p>Convert PNG into JPG</p>
+<p>Convert PNG images into JPG format.</p>
 </div>
 
-<div class="card" onclick="openTool('qr')">
-<div class="icon">📱</div>
-<h3>QR Generator</h3>
-<p>Create QR codes</p>
+<div class="card" data-name="jpg to png converter">
+<button class="favorite" onclick="favorite(event,this,'jpg')">☆</button>
+<div class="tool-icon">
+<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>
+</div>
+<h3>JPG to PNG</h3>
+<p>Convert JPG images into PNG format.</p>
 </div>
 
-<div class="card" onclick="openTool('change')">
-<div class="icon">🎨</div>
+<div class="card" data-name="qr code generator">
+<button class="favorite" onclick="favorite(event,this,'qr')">☆</button>
+<div class="tool-icon">
+<svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v2M20 20h-3M17 20v-2"/></svg>
+</div>
+<h3>QR Code Generator</h3>
+<p>Create QR codes from text or links.</p>
+</div>
+
+<div class="card" data-name="background changer">
+<button class="favorite" onclick="favorite(event,this,'change')">☆</button>
+<div class="tool-icon">
+<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
+</div>
 <h3>Background Changer</h3>
-<p>Change image background</p>
+<p>Replace image background with another image.</p>
 </div>
 
-<div class="card" onclick="openTool('pdf')">
-<div class="icon">📄</div>
+<div class="card" data-name="image to pdf">
+<button class="favorite" onclick="favorite(event,this,'pdf')">☆</button>
+<div class="tool-icon">
+<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
+</div>
 <h3>Image to PDF</h3>
-<p>Convert images into PDF</p>
+<p>Convert multiple images into PDF.</p>
 </div>
 
 </div>
 
-<div class="tool" id="bg">
-<h2>🤖 AI Background Remover</h2>
+<!-- BACKGROUND REMOVER -->
+<div class="tool" id="tool-bg">
+<h2>AI Background Remover</h2>
 <input type="file" id="bgFile" accept="image/*">
 <br>
-<button onclick="removeBackground()">Remove Background</button>
-<p id="bgStatus"></p>
-<img id="bgPreview" style="display:none">
+<button onclick="removeBG()">Remove Background</button>
+<p class="status" id="bgStatus"></p>
+<img id="bgResult" class="hidden">
 <br>
-<button onclick="downloadImage('bgPreview','background-removed.png')">
-Download PNG
-</button>
+<button onclick="download('bgResult','background-removed.png')">Download PNG</button>
 <button class="back" onclick="home()">Back</button>
 </div>
 
-<div class="tool" id="resize">
-<h2>📐 Image Resizer</h2>
+<!-- IMAGE RESIZER -->
+<div class="tool" id="tool-resize">
+<h2>Image Resizer</h2>
 <input type="file" id="resizeFile" accept="image/*">
 <br>
-<input type="number" id="width" placeholder="Width">
-<input type="number" id="height" placeholder="Height">
+<input type="number" id="resizeWidth" placeholder="Width">
+<input type="number" id="resizeHeight" placeholder="Height">
 <br>
 <button onclick="resizeImage()">Resize Image</button>
 <br>
-<img id="resizePreview" style="display:none">
+<img id="resizeResult" class="hidden">
 <br>
-<button onclick="downloadImage('resizePreview','resized.png')">
-Download
-</button>
+<button onclick="download('resizeResult','resized.png')">Download</button>
 <button class="back" onclick="home()">Back</button>
 </div>
 
-<div class="tool" id="convert">
-<h2>🖼️ PNG to JPG</h2>
-<input type="file" id="convertFile" accept="image/png">
+<!-- PNG TO JPG -->
+<div class="tool" id="tool-png">
+<h2>PNG to JPG</h2>
+<input type="file" id="pngFile" accept="image/png">
 <br>
-<button onclick="convertImage()">Convert to JPG</button>
+<button onclick="convert('pngFile','pngResult','image/jpeg','converted.jpg')">Convert to JPG</button>
 <br>
-<img id="convertPreview" style="display:none">
+<img id="pngResult" class="hidden">
 <br>
-<button onclick="downloadImage('convertPreview','converted.jpg')">
-Download JPG
-</button>
+<button onclick="download('pngResult','converted.jpg')">Download JPG</button>
 <button class="back" onclick="home()">Back</button>
 </div>
 
-<div class="tool" id="qr">
-<h2>📱 QR Code Generator</h2>
+<!-- JPG TO PNG -->
+<div class="tool" id="tool-jpg">
+<h2>JPG to PNG</h2>
+<input type="file" id="jpgFile" accept="image/jpeg,image/jpg">
+<br>
+<button onclick="convert('jpgFile','jpgResult','image/png','converted.png')">Convert to PNG</button>
+<br>
+<img id="jpgResult" class="hidden">
+<br>
+<button onclick="download('jpgResult','converted.png')">Download PNG</button>
+<button class="back" onclick="home()">Back</button>
+</div>
+
+<!-- QR GENERATOR -->
+<div class="tool" id="tool-qr">
+<h2>QR Code Generator</h2>
 <input type="text" id="qrText" placeholder="Enter text or website link">
 <br>
-<button onclick="generateQR()">Generate QR</button>
-<div id="qr"></div>
+<button onclick="generateQR()">Generate QR Code</button>
+<div id="qrOutput"></div>
 <button onclick="downloadQR()">Download QR</button>
 <button class="back" onclick="home()">Back</button>
 </div>
 
-<div class="tool" id="change">
-<h2>🎨 Background Changer</h2>
-<p>Upload your foreground and background images.</p>
+<!-- BACKGROUND CHANGER -->
+<div class="tool" id="tool-change">
+<h2>Background Changer</h2>
+<p>Upload your original image and a new background.</p>
 <input type="file" id="frontFile" accept="image/*">
 <br>
 <input type="file" id="backFile" accept="image/*">
 <br>
-<button onclick="changeBackground()">Change Background</button>
-<p id="changeStatus"></p>
-<img id="changePreview" style="display:none">
+<button onclick="changeBG()">Change Background</button>
+<p class="status" id="changeStatus"></p>
+<img id="changeResult" class="hidden">
 <br>
-<button onclick="downloadImage('changePreview','new-background.png')">
-Download
-</button>
+<button onclick="download('changeResult','new-background.png')">Download</button>
 <button class="back" onclick="home()">Back</button>
 </div>
 
-<div class="tool" id="pdf">
-<h2>📄 Image to PDF</h2>
-<p>Select one or more images.</p>
+<!-- IMAGE TO PDF -->
+<div class="tool" id="tool-pdf">
+<h2>Image to PDF</h2>
 <input type="file" id="pdfFile" accept="image/*" multiple>
 <br>
 <button onclick="makePDF()">Create PDF</button>
-<p id="pdfStatus"></p>
+<p class="status" id="pdfStatus"></p>
 <button class="back" onclick="home()">Back</button>
 </div>
 
 </div>
 
 <footer>
-<h3>🌐 ToolNest</h3>
-<p>Free Tools for Everyone.</p>
-<p>© 2026 ToolNest</p>
+<h3>ToolNest.</h3>
+<p>Free Online Tools for Everyone.</p>
+<p>© 2026 ToolNest. All rights reserved.</p>
 </footer>
 
 <script>
+
+// NAVIGATION
+const toolIds = ['bg','resize','png','jpg','qr','change','pdf'];
+
+const cards = [...document.querySelectorAll('.card')];
+
+cards.forEach((card,index)=>{
+ card.addEventListener('click',()=>{
+  openTool(toolIds[index]);
+ });
+});
+
 function openTool(id){
- document.getElementById('grid').style.display='none';
- document.querySelectorAll('.tool').forEach(t=>t.style.display='none');
- document.getElementById(id).style.display='block';
+ document.getElementById('toolGrid').style.display='none';
+
+ document.querySelectorAll('.tool').forEach(t=>{
+  t.style.display='none';
+ });
+
+ document.getElementById('tool-'+id).style.display='block';
  window.scrollTo(0,0);
 }
 
 function home(){
- document.getElementById('grid').style.display='grid';
- document.querySelectorAll('.tool').forEach(t=>t.style.display='none');
+ document.getElementById('toolGrid').style.display='grid';
+
+ document.querySelectorAll('.tool').forEach(t=>{
+  t.style.display='none';
+ });
+ window.scrollTo(0,0);
 }
 
+// SEARCH
 function searchTools(){
- let q=document.getElementById('search').value.toLowerCase();
- document.querySelectorAll('.card').forEach(card=>{
-  card.style.display=card.innerText.toLowerCase().includes(q)?'block':'none';
+ const q=document.getElementById('search').value.toLowerCase();
+
+ cards.forEach(card=>{
+  card.style.display=card.dataset.name.includes(q)?'block':'none';
  });
 }
 
+// DARK MODE
+function toggleDark(){
+ document.body.classList.toggle('dark');
+
+ localStorage.setItem(
+  'toolnest-dark',
+  document.body.classList.contains('dark')
+ );
+}
+
+if(localStorage.getItem('toolnest-dark')==='true'){
+ document.body.classList.add('dark');
+}
+
+// FAVORITES
+let favorites=JSON.parse(localStorage.getItem('toolnest-favorites')||'[]');
+
+function favorite(event,button,id){
+ event.stopPropagation();
+
+ if(favorites.includes(id)){
+  favorites=favorites.filter(x=>x!==id);
+ }else{
+  favorites.push(id);
+ }
+
+ localStorage.setItem('toolnest-favorites',JSON.stringify(favorites));
+ updateFavorites();
+}
+
+function updateFavorites(){
+ document.querySelectorAll('.favorite').forEach((button,index)=>{
+  let id=toolIds[index];
+
+  button.classList.toggle('active',favorites.includes(id));
+  button.textContent=favorites.includes(id)?'★':'☆';
+ });
+}
+
+updateFavorites();
+
+function showFavorites(){
+ document.getElementById('toolGrid').style.display='grid';
+
+ document.querySelectorAll('.tool').forEach(t=>{
+  t.style.display='none';
+ });
+
+ document.getElementById('search').value='';
+
+ cards.forEach((card,index)=>{
+  card.style.display=favorites.includes(toolIds[index])?'block':'none';
+ });
+
+ document.getElementById('sectionTitle').textContent='Favorite Tools';
+}
+
+// IMAGE HELPERS
 function loadImage(file){
  return new Promise((resolve,reject)=>{
-  let img=new Image();
-  img.onload=()=>resolve(img);
+  const img=new Image();
+  const url=URL.createObjectURL(file);
+
+  img.onload=()=>{
+   URL.revokeObjectURL(url);
+   resolve(img);
+  };
+
   img.onerror=reject;
-  img.src=URL.createObjectURL(file);
+  img.src=url;
  });
 }
 
-function canvasURL(canvas,type='image/png'){
- return new Promise(resolve=>canvas.toBlob(b=>resolve(URL.createObjectURL(b)),type));
+function canvasBlob(canvas,type='image/png'){
+ return new Promise(resolve=>{
+  canvas.toBlob(resolve,type);
+ });
 }
 
-function downloadImage(id,name){
- let img=document.getElementById(id);
- if(!img.src || img.style.display==='none')return;
- let a=document.createElement('a');
- a.href=img.src;
+let outputURLs=[];
+
+function showResult(id,url){
+ const img=document.getElementById(id);
+
+ if(img.dataset.url){
+  URL.revokeObjectURL(img.dataset.url);
+ }
+
+ img.dataset.url=url;
+ img.src=url;
+ img.classList.remove('hidden');
+}
+
+function download(id,name){
+ const img=document.getElementById(id);
+
+ if(!img.src || img.classList.contains('hidden')){
+  alert('Please create your image first.');
+  return;
+ }
+
+ const a=document.createElement('a');
+ a.href=img.dataset.url||img.src;
  a.download=name;
  a.click();
 }
 
 // IMAGE RESIZER
 async function resizeImage(){
- let file=document.getElementById('resizeFile').files[0];
- let w=Number(document.getElementById('width').value);
- let h=Number(document.getElementById('height').value);
- if(!file||!w||!h)return alert('Select image and enter dimensions');
+ const file=document.getElementById('resizeFile').files[0];
+ const w=Number(document.getElementById('resizeWidth').value);
+ const h=Number(document.getElementById('resizeHeight').value);
 
- let img=await loadImage(file);
- let c=document.createElement('canvas');
- c.width=w;c.height=h;
- c.getContext('2d').drawImage(img,0,0,w,h);
- let url=await canvasURL(c);
- let p=document.getElementById('resizePreview');
- p.src=url;p.style.display='block';
+ if(!file||!w||!h||w<1||h<1){
+  alert('Select image and enter valid dimensions.');
+  return;
+ }
+
+ try{
+  const img=await loadImage(file);
+  const canvas=document.createElement('canvas');
+
+  canvas.width=w;
+  canvas.height=h;
+
+  canvas.getContext('2d').drawImage(img,0,0,w,h);
+
+  showResult('resizeResult',URL.createObjectURL(await canvasBlob(canvas)));
+ }catch(e){
+  alert('Could not resize image.');
+ }
 }
 
-// PNG TO JPG
-async function convertImage(){
- let file=document.getElementById('convertFile').files[0];
- if(!file)return alert('Select PNG image');
- let img=await loadImage(file);
- let c=document.createElement('canvas');
- c.width=img.width;c.height=img.height;
- let ctx=c.getContext('2d');
- ctx.fillStyle='white';
- ctx.fillRect(0,0,c.width,c.height);
- ctx.drawImage(img,0,0);
- let url=await canvasURL(c,'image/jpeg');
- let p=document.getElementById('convertPreview');
- p.src=url;p.style.display='block';
+// IMAGE CONVERTER
+async function convert(inputId,resultId,type,name){
+ const file=document.getElementById(inputId).files[0];
+
+ if(!file){
+  alert('Please select an image.');
+  return;
+ }
+
+ try{
+  const img=await loadImage(file);
+  const canvas=document.createElement('canvas');
+
+  canvas.width=img.width;
+  canvas.height=img.height;
+
+  const ctx=canvas.getContext('2d');
+
+  if(type==='image/jpeg'){
+   ctx.fillStyle='#ffffff';
+   ctx.fillRect(0,0,canvas.width,canvas.height);
+  }
+
+  ctx.drawImage(img,0,0);
+
+  const blob=await canvasBlob(canvas,type);
+
+  showResult(resultId,URL.createObjectURL(blob));
+ }catch(e){
+  alert('Conversion failed.');
+ }
 }
 
 // QR CODE
 function generateQR(){
- let text=document.getElementById('qrText').value.trim();
- if(!text)return alert('Enter text or link');
- let box=document.getElementById('qr');
- box.innerHTML='';
- new QRCode(box,{text:text,width:200,height:200});
+ const text=document.getElementById('qrText').value.trim();
+ const output=document.getElementById('qrOutput');
+
+ if(!text){
+  alert('Enter text or link.');
+  return;
+ }
+
+ output.innerHTML='';
+
+ new QRCode(output,{
+  text:text,
+  width:220,
+  height:220,
+  correctLevel:QRCode.CorrectLevel.H
+ });
 }
 
 function downloadQR(){
- let box=document.getElementById('qr');
- let img=box.querySelector('img');
- let canvas=box.querySelector('canvas');
- let url=img?img.src:(canvas?canvas.toDataURL('image/png'):null);
- if(!url)return alert('Generate QR first');
- let a=document.createElement('a');
- a.href=url;a.download='toolnest-qr.png';a.click();
+ const output=document.getElementById('qrOutput');
+ const canvas=output.querySelector('canvas');
+
+ if(!canvas){
+  alert('Generate a QR code first.');
+  return;
+ }
+
+ const a=document.createElement('a');
+ a.href=canvas.toDataURL('image/png');
+ a.download='toolnest-qr.png';
+ a.click();
 }
 
-// BACKGROUND REMOVER MODEL
+// AI BACKGROUND REMOVER
 let aiSession=null;
+
 const MODEL_URL='https://huggingface.co/openpixels-app/browser-models/resolve/main/u2netp.onnx';
 
 async function getModel(){
  if(aiSession)return aiSession;
+
  ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
- aiSession=await ort.InferenceSession.create(MODEL_URL,{executionProviders:['wasm']});
+
+ aiSession=await ort.InferenceSession.create(
+  MODEL_URL,
+  {executionProviders:['wasm']}
+ );
+
  return aiSession;
 }
 
 async function getMask(file,status){
- status.textContent='Loading AI model...';
- let model=await getModel();
- let bitmap=await createImageBitmap(file);
- let c=document.createElement('canvas');
- c.width=320;c.height=320;
- let ctx=c.getContext('2d');
+ status.textContent='Loading AI model. Please wait...';
+
+ const model=await getModel();
+ const bitmap=await createImageBitmap(file);
+
+ const canvas=document.createElement('canvas');
+ canvas.width=320;
+ canvas.height=320;
+
+ const ctx=canvas.getContext('2d');
  ctx.drawImage(bitmap,0,0,320,320);
- let pixels=ctx.getImageData(0,0,320,320).data;
- let input=new Float32Array(3*320*320);
- let mean=[0.485,0.456,0.406];
- let std=[0.229,0.224,0.225];
+
+ const pixels=ctx.getImageData(0,0,320,320).data;
+
+ const input=new Float32Array(3*320*320);
+ const mean=[0.485,0.456,0.406];
+ const std=[0.229,0.224,0.225];
 
  for(let i=0;i<320*320;i++){
-  for(let ch=0;ch<3;ch++){
-   input[ch*320*320+i]=(pixels[i*4+ch]/255-mean[ch])/std[ch];
+  for(let c=0;c<3;c++){
+   input[c*320*320+i]=(pixels[i*4+c]/255-mean[c])/std[c];
   }
  }
 
- let tensor=new ort.Tensor('float32',input,[1,3,320,320]);
- let feeds={};
+ const tensor=new ort.Tensor('float32',input,[1,3,320,320]);
+
+ const feeds={};
  feeds[model.inputNames[0]]=tensor;
- let output=await model.run(feeds);
- let mask=output[model.outputNames[0]].data;
- let min=Math.min(...mask),max=Math.max(...mask);
+
+ const output=await model.run(feeds);
+ const mask=output[model.outputNames[0]].data;
+
+ let min=Infinity;
+ let max=-Infinity;
+
+ for(let i=0;i<mask.length;i++){
+  if(mask[i]<min)min=mask[i];
+  if(mask[i]>max)max=mask[i];
+ }
+
  return {mask,min,max,bitmap};
 }
 
-async function removeBackground(){
- let file=document.getElementById('bgFile').files[0];
- let status=document.getElementById('bgStatus');
- if(!file)return alert('Select an image');
+function applyMask(ctx,mask,min,max,width,height){
+ const image=ctx.getImageData(0,0,width,height);
 
- try{
-  let data=await getMask(file,status);
-  status.textContent='Removing background...';
-  let {mask,min,max,bitmap}=data;
-  let c=document.createElement('canvas');
-  c.width=bitmap.width;c.height=bitmap.height;
-  let ctx=c.getContext('2d');
-  ctx.drawImage(bitmap,0,0);
-  let im=ctx.getImageData(0,0,c.width,c.height);
+ for(let y=0;y<height;y++){
+  for(let x=0;x<width;x++){
+   const mx=Math.min(319,Math.floor(x*320/width));
+   const my=Math.min(319,Math.floor(y*320/height));
 
-  for(let y=0;y<c.height;y++){
-   for(let x=0;x<c.width;x++){
-    let mx=Math.min(319,Math.floor(x*320/c.width));
-    let my=Math.min(319,Math.floor(y*320/c.height));
-    let v=mask[my*320+mx];
-    let alpha=max>min?(v-min)/(max-min):0;
-    im.data[(y*c.width+x)*4+3]=Math.round(alpha*255);
-   }
+   const value=mask[my*320+mx];
+
+   const alpha=max>min?(value-min)/(max-min):0;
+
+   image.data[(y*width+x)*4+3]=Math.round(alpha*255);
   }
-
-  ctx.putImageData(im,0,0);
-  let url=await canvasURL(c);
-  let p=document.getElementById('bgPreview');
-  p.src=url;p.style.display='block';
-  status.textContent='Background removed!';
- }catch(e){
-  console.error(e);
-  status.textContent='Error. Please try another image.';
  }
+
+ ctx.putImageData(image,0,0);
 }
 
-// BACKGROUND CHANGER
-async function changeBackground(){
- let front=document.getElementById('frontFile').files[0];
- let back=document.getElementById('backFile').files[0];
- let status=document.getElementById('changeStatus');
+async function removeBG(){
+ const file=document.getElementById('bgFile').files[0];
+ const status=document.getElementById('bgStatus');
 
- if(!front||!back)return alert('Select both images');
+ if(!file){
+  alert('Select an image.');
+  return;
+ }
 
  try{
-  let data=await getMask(front,status);
-  let bg=await loadImage(back);
-  let {mask,min,max,bitmap}=data;
+  const data=await getMask(file,status);
 
-  let c=document.createElement('canvas');
-  c.width=bitmap.width;c.height=bitmap.height;
-  let ctx=c.getContext('2d');
+  status.textContent='Removing background...';
 
-  ctx.drawImage(bg,0,0,c.width,c.height);
-  let foreground=document.createElement('canvas');
-  foreground.width=c.width;foreground.height=c.height;
-  let fctx=foreground.getContext('2d');
-  fctx.drawImage(bitmap,0,0);
+  const canvas=document.createElement('canvas');
+  canvas.width=data.bitmap.width;
+  canvas.height=data.bitmap.height;
 
-  let im=fctx.getImageData(0,0,c.width,c.height);
+  const ctx=canvas.getContext('2d');
 
-  for(let y=0;y<c.height;y++){
-   for(let x=0;x<c.width;x++){
-    let mx=Math.min(319,Math.floor(x*320/c.width));
-    let my=Math.min(319,Math.floor(y*320/c.height));
-    let v=mask[my*320+mx];
-    let alpha=max>min?(v-min)/(max-min):0;
-    im.data[(y*c.width+x)*4+3]=Math.round(alpha*255);
-   }
-  }
+  ctx.drawImage(data.bitmap,0,0);
 
-  fctx.putImageData(im,0,0);
-  ctx.drawImage(foreground,0,0);
+  applyMask(ctx,data.mask,data.min,data.max,canvas.width,canvas.height);
 
-  let url=await canvasURL(c);
-  let p=document.getElementById('changePreview');
-  p.src=url;p.style.display='block';
-  status.textContent='Background changed!';
+  const blob=await canvasBlob(canvas);
+
+  showResult('bgResult',URL.createObjectURL(blob));
+
+  status.textContent='Background removed successfully!';
  }catch(e){
   console.error(e);
   status.textContent='Error. Please try again.';
  }
 }
 
+// BACKGROUND CHANGER
+async function changeBG(){
+ const front=document.getElementById('frontFile').files[0];
+ const back=document.getElementById('backFile').files[0];
+
+ const status=document.getElementById('changeStatus');
+
+ if(!front||!back){
+  alert('Select both images.');
+  return;
+ }
+
+ try{
+  const data=await getMask(front,status);
+  const background=await loadImage(back);
+
+  status.textContent='Changing background...';
+
+  const canvas=document.createElement('canvas');
+
+  canvas.width=data.bitmap.width;
+  canvas.height=data.bitmap.height;
+
+  const ctx=canvas.getContext('2d');
+
+  ctx.drawImage(background,0,0,canvas.width,canvas.height);
+
+  const foreground=document.createElement('canvas');
+
+  foreground.width=canvas.width;
+  foreground.height=canvas.height;
+
+  const fctx=foreground.getContext('2d');
+
+  fctx.drawImage(data.bitmap,0,0);
+
+  applyMask(fctx,data.mask,data.min,data.max,canvas.width,canvas.height);
+
+  ctx.drawImage(foreground,0,0);
+
+  showResult('changeResult',URL.createObjectURL(await canvasBlob(canvas)));
+
+  status.textContent='Background changed successfully!';
+ }catch(e){
+  console.error(e);
+  status.textContent='Could not change background.';
+ }
+}
+
 // IMAGE TO PDF
 async function makePDF(){
- let files=document.getElementById('pdfFile').files;
- let status=document.getElementById('pdfStatus');
- if(!files.length)return alert('Select images');
+ const files=document.getElementById('pdfFile').files;
+ const status=document.getElementById('pdfStatus');
+
+ if(!files.length){
+  alert('Select images first.');
+  return;
+ }
 
  try{
   const {jsPDF}=window.jspdf;
-  let pdf=new jsPDF();
+
+  let pdf=null;
+
   for(let i=0;i<files.length;i++){
-   let img=await loadImage(files[i]);
-   let maxW=180,maxH=260;
-   let ratio=Math.min(maxW/img.width,maxH/img.height);
-   let w=img.width*ratio,h=img.height*ratio;
-   if(i>0)pdf.addPage();
-   let c=document.createElement('canvas');
-   c.width=img.width;c.height=img.height;
-   c.getContext('2d').drawImage(img,0,0);
-   pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',(210-w)/2,(297-h)/2,w,h);
+   const img=await loadImage(files[i]);
+
+   const landscape=img.width>img.height;
+
+   const pageW=landscape?297:210;
+   const pageH=landscape?210:297;
+
+   if(!pdf){
+    pdf=new jsPDF(landscape?'landscape':'portrait','mm','a4');
+   }else{
+    pdf.addPage('a4',landscape?'landscape':'portrait');
+   }
+
+   const ratio=Math.min((pageW-20)/img.width,(pageH-20)/img.height);
+
+   const w=img.width*ratio;
+   const h=img.height*ratio;
+
+   const canvas=document.createElement('canvas');
+   canvas.width=img.width;
+   canvas.height=img.height;
+
+   const ctx=canvas.getContext('2d');
+   ctx.fillStyle='white';
+   ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(img,0,0);
+
+   pdf.addImage(
+    canvas.toDataURL('image/jpeg',0.9),
+    'JPEG',
+    (pageW-w)/2,
+    (pageH-h)/2,
+    w,
+    h
+   );
   }
+
   pdf.save('toolnest-images.pdf');
-  status.textContent='PDF created!';
+
+  status.textContent='PDF created successfully!';
  }catch(e){
   console.error(e);
-  status.textContent='Could not create PDF.';
+  status.textContent='PDF creation failed.';
  }
 }
+
 </script>
 
 </body>
