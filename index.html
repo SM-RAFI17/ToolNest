@@ -3,243 +3,264 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ToolNest - Free Online Tools</title>
-<meta name="description" content="Free online tools for images, QR codes and more. Fast, simple and private.">
+<title>ToolNest - Background Remover</title>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f4f6fb;
+ color:#172033;
 }
-
-body {
-    font-family: Arial, sans-serif;
-    background: #f7f8fc;
-    color: #172033;
+header{
+ background:#172554;
+ color:white;
+ padding:20px;
+ text-align:center;
 }
-
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 7%;
-    background: white;
-    border-bottom: 1px solid #eee;
+header h1{margin:0}
+main{
+ max-width:600px;
+ margin:35px auto;
+ padding:20px;
+ text-align:center;
 }
-
-.logo {
-    font-size: 26px;
-    font-weight: bold;
-    color: #5b55e7;
+.box{
+ background:white;
+ padding:25px;
+ border-radius:15px;
+ box-shadow:0 4px 20px #0001;
 }
-
-.logo span {
-    color: #172033;
+input{margin:20px 0;max-width:100%}
+button{
+ background:#2563eb;
+ color:white;
+ border:0;
+ padding:13px 22px;
+ border-radius:8px;
+ font-size:16px;
+ cursor:pointer;
+ margin:8px;
 }
-
-nav a {
-    text-decoration: none;
-    color: #444;
-    margin-left: 20px;
-    font-size: 14px;
+button:disabled{opacity:.5}
+img{
+ max-width:100%;
+ max-height:350px;
+ margin-top:15px;
 }
-
-.hero {
-    text-align: center;
-    padding: 75px 20px 55px;
-    background: linear-gradient(135deg,#eeeeff,#f8f9ff);
-}
-
-.hero h1 {
-    font-size: 42px;
-    margin-bottom: 15px;
-}
-
-.hero h1 span {
-    color: #625bea;
-}
-
-.hero p {
-    color: #667085;
-    font-size: 16px;
-    margin-bottom: 25px;
-}
-
-.search {
-    max-width: 500px;
-    margin: auto;
-}
-
-.search input {
-    width: 100%;
-    padding: 16px;
-    border: 1px solid #ddd;
-    border-radius: 12px;
-    font-size: 15px;
-    outline: none;
-}
-
-.container {
-    max-width: 1100px;
-    margin: 45px auto;
-    padding: 0 20px;
-}
-
-.section-title {
-    font-size: 25px;
-    margin-bottom: 22px;
-}
-
-.tools {
-    display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
-    gap: 20px;
-}
-
-.card {
-    background: white;
-    padding: 25px;
-    border-radius: 15px;
-    border: 1px solid #eee;
-    transition: 0.2s;
-}
-
-.card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 25px #00000010;
-}
-
-.icon {
-    font-size: 35px;
-    margin-bottom: 15px;
-}
-
-.card h3 {
-    margin-bottom: 10px;
-}
-
-.card p {
-    color: #777;
-    font-size: 14px;
-    line-height: 1.5;
-}
-
-.badge {
-    display: inline-block;
-    margin-top: 15px;
-    color: #625bea;
-    background: #eeeeff;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-}
-
-footer {
-    text-align: center;
-    padding: 30px;
-    background: white;
-    color: #777;
-    font-size: 14px;
-}
-
-@media(max-width:600px) {
-    .hero h1 {
-        font-size: 32px;
-    }
-    nav a {
-        margin-left: 10px;
-    }
-}
+#status{margin:18px;color:#2563eb}
+#download{display:none;background:#15803d}
+footer{padding:25px;text-align:center;color:#64748b}
 </style>
 </head>
 
 <body>
 
 <header>
-    <div class="logo">Tool<span>Nest</span></div>
-    <nav>
-        <a href="#">Home</a>
-        <a href="#tools">All Tools</a>
-    </nav>
+<h1>🌐 ToolNest</h1>
+<p>Free AI Background Remover</p>
 </header>
 
-<section class="hero">
-    <h1>All Your Tools, <span>One Place.</span></h1>
-    <p>Free online tools to make your daily work easier.</p>
+<main>
+<div class="box">
 
-    <div class="search">
-        <input type="text" id="search"
-        placeholder="Search your favorite tool...">
-    </div>
-</section>
+<h2>Remove Image Background</h2>
 
-<main class="container" id="tools">
-    <h2 class="section-title">Explore Our Tools</h2>
+<p>Select an image to remove its background.</p>
 
-    <div class="tools" id="toolList">
+<input type="file" id="file" accept="image/*">
 
-        <div class="card" data-name="background remover">
-            <div class="icon">🖼️</div>
-            <h3>Background Remover</h3>
-            <p>Remove image backgrounds with AI.</p>
-            <span class="badge">AI Tool</span>
-        </div>
+<br>
 
-        <div class="card" data-name="image compressor">
-            <div class="icon">📦</div>
-            <h3>Image Compressor</h3>
-            <p>Reduce image size without unnecessary quality loss.</p>
-            <span class="badge">Image Tool</span>
-        </div>
+<img id="preview" style="display:none">
 
-        <div class="card" data-name="image resizer">
-            <div class="icon">📐</div>
-            <h3>Image Resizer</h3>
-            <p>Resize your images to any dimension.</p>
-            <span class="badge">Image Tool</span>
-        </div>
+<br>
 
-        <div class="card" data-name="jpg to png">
-            <div class="icon">🔄</div>
-            <h3>JPG to PNG</h3>
-            <p>Convert JPG images into PNG format.</p>
-            <span class="badge">Converter</span>
-        </div>
+<button id="remove" disabled>Remove Background</button>
 
-        <div class="card" data-name="png to jpg">
-            <div class="icon">🔄</div>
-            <h3>PNG to JPG</h3>
-            <p>Convert PNG images into JPG format.</p>
-            <span class="badge">Converter</span>
-        </div>
+<p id="status">Choose an image to start.</p>
 
-        <div class="card" data-name="qr code generator">
-            <div class="icon">🔳</div>
-            <h3>QR Code Generator</h3>
-            <p>Create QR codes easily.</p>
-            <span class="badge">Generator</span>
-        </div>
+<img id="result" style="display:none">
 
-    </div>
+<br>
+
+<button id="download">Download PNG</button>
+
+</div>
 </main>
 
 <footer>
-    <p>© 2026 ToolNest. Free Tools for Everyone.</p>
-    <p style="margin-top:8px;">Simple • Fast • Private</p>
+<p>Your images stay on your device.</p>
+<p>© 2026 ToolNest</p>
 </footer>
 
 <script>
-const search = document.getElementById("search");
-const cards = document.querySelectorAll(".card");
+const fileInput = document.getElementById("file");
+const preview = document.getElementById("preview");
+const result = document.getElementById("result");
+const removeBtn = document.getElementById("remove");
+const downloadBtn = document.getElementById("download");
+const statusText = document.getElementById("status");
 
-search.addEventListener("input", function() {
-    const value = this.value.toLowerCase();
+let selectedFile = null;
+let outputURL = null;
+let session = null;
 
-    cards.forEach(card => {
-        const name = card.dataset.name;
-        card.style.display = name.includes(value) ? "block" : "none";
-    });
+const MODEL_URL =
+"https://huggingface.co/openpixels-app/browser-models/resolve/main/u2netp.onnx";
+
+fileInput.addEventListener("change", () => {
+ selectedFile = fileInput.files[0];
+
+ if (!selectedFile) return;
+
+ if (!selectedFile.type.startsWith("image/")) {
+  statusText.textContent = "Please select an image.";
+  return;
+ }
+
+ preview.src = URL.createObjectURL(selectedFile);
+ preview.style.display = "block";
+
+ result.style.display = "none";
+ downloadBtn.style.display = "none";
+
+ removeBtn.disabled = false;
+ statusText.textContent = "Image ready!";
+});
+
+async function loadModel() {
+ if (session) return session;
+
+ statusText.textContent = "Downloading AI model...";
+
+ ort.env.wasm.wasmPaths =
+ "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+
+ session = await ort.InferenceSession.create(
+  MODEL_URL,
+  {executionProviders:["wasm"]}
+ );
+
+ return session;
+}
+
+removeBtn.addEventListener("click", async () => {
+ if (!selectedFile) return;
+
+ removeBtn.disabled = true;
+
+ try {
+  statusText.textContent = "Loading AI model...";
+
+  const model = await loadModel();
+
+  statusText.textContent = "Processing image...";
+
+  const bitmap = await createImageBitmap(selectedFile);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 320;
+  canvas.height = 320;
+
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(bitmap, 0, 0, 320, 320);
+
+  const pixels = ctx.getImageData(0,0,320,320).data;
+
+  const mean = [0.485,0.456,0.406];
+  const std = [0.229,0.224,0.225];
+
+  const input = new Float32Array(1*3*320*320);
+
+  for(let i=0;i<320*320;i++){
+   for(let c=0;c<3;c++){
+    input[c*320*320+i] =
+     (pixels[i*4+c]/255-mean[c])/std[c];
+   }
+  }
+
+  const tensor = new ort.Tensor(
+   "float32",input,[1,3,320,320]
+  );
+
+  const feeds = {};
+  feeds[model.inputNames[0]] = tensor;
+
+  const output = await model.run(feeds);
+  const mask = output[model.outputNames[0]].data;
+
+  let min = Infinity;
+  let max = -Infinity;
+
+  for(let i=0;i<mask.length;i++){
+   min = Math.min(min,mask[i]);
+   max = Math.max(max,mask[i]);
+  }
+
+  const outCanvas = document.createElement("canvas");
+  outCanvas.width = bitmap.width;
+  outCanvas.height = bitmap.height;
+
+  const outCtx = outCanvas.getContext("2d");
+  outCtx.drawImage(bitmap,0,0);
+
+  const imageData = outCtx.getImageData(
+   0,0,bitmap.width,bitmap.height
+  );
+
+  for(let y=0;y<bitmap.height;y++){
+   for(let x=0;x<bitmap.width;x++){
+
+    const mx = Math.min(319,Math.floor(x*320/bitmap.width));
+    const my = Math.min(319,Math.floor(y*320/bitmap.height));
+
+    const value = mask[my*320+mx];
+    const alpha = max-min > 0
+     ? (value-min)/(max-min)
+     : 0;
+
+    const index = (y*bitmap.width+x)*4;
+
+    imageData.data[index+3] =
+     Math.round(alpha*255);
+   }
+  }
+
+  outCtx.putImageData(imageData,0,0);
+
+  const blob = await new Promise(resolve =>
+   outCanvas.toBlob(resolve,"image/png")
+  );
+
+  if(outputURL) URL.revokeObjectURL(outputURL);
+
+  outputURL = URL.createObjectURL(blob);
+
+  result.src = outputURL;
+  result.style.display = "block";
+
+  downloadBtn.style.display = "inline-block";
+
+  statusText.textContent = "Background removal complete!";
+
+ } catch(error) {
+  console.error(error);
+  statusText.textContent =
+   "Something went wrong. Try another image or browser.";
+ } finally {
+  removeBtn.disabled = false;
+ }
+});
+
+downloadBtn.addEventListener("click", () => {
+ const link = document.createElement("a");
+ link.href = outputURL;
+ link.download = "toolnest-background-removed.png";
+ link.click();
 });
 </script>
 
